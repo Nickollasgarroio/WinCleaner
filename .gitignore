@@ -1,0 +1,7 @@
+﻿# Build output and personal files: do not publish
+*.exe
+*.pdb
+*.zip
+settings.ini
+protected.txt
+protegidos.txt

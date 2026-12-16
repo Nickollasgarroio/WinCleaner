@@ -1,0 +1,40 @@
+WinCleaner Non-Commercial License
+Copyright (c) 2026 Nickollasgarroio (https://github.com/Nickollasgarroio)
+
+Permission is granted, free of charge, to any person obtaining a copy of this
+software and its source code (the "Software"), to use, copy, modify, fork and
+share the Software, subject to the following conditions:
+
+1. Non-commercial use only.
+   The Software, and any modified version of it, may not be sold, licensed for
+   a fee, bundled into a paid product or service, or used mainly to obtain
+   commercial advantage or money. Accepting voluntary donations for a
+   non-commercial fork is allowed.
+
+2. Keep the copyright notice.
+   This copyright notice and this license must be kept in all copies, forks and
+   modified versions of the Software, including in their source code.
+
+3. Keep the credits shown in the app.
+   Every copy, fork and modified version must keep, visible in the program:
+     a) the link to the original author's GitHub:
+        https://github.com/Nickollasgarroio
+     b) the original author's Buy Me a Coffee icon and its link:
+        https://buymeacoffee.com/nickollasgarroio
+   These credits may be restyled to fit a new design, but they must not be
+   removed, hidden, or pointed to a different person or page. A fork may add its
+   own credits and donation links next to the original ones.
+
+4. Mark your changes.
+   Modified versions must say clearly that they were changed and must not
+   present themselves as the original WinCleaner release.
+
+Commercial use requires prior written permission from the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. THE SOFTWARE DELETES FILES AT THE
+USER'S REQUEST; THE USER IS SOLELY RESPONSIBLE FOR WHAT IS DELETED. IN NO EVENT
+SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, DATA LOSS OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
