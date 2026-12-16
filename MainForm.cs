@@ -299,7 +299,7 @@ namespace WinCleaner
             chkRecycle.Text = L.T("Send to Recycle Bin"); chkRecycle.Checked = true; chkRecycle.AutoSize = true;
             chkRecycle.Font = new Font("Segoe UI", 11f); chkRecycle.Margin = new Padding(0, UI.Px(12), UI.Px(28), 0); chkRecycle.Cursor = Cursors.Hand;
             chkRecycle.ForeColor = UI.Text;
-            btnDelete = new PillButton(L.T("Move to Recycle Bin"), UI.GDelete, PillButton.Kind.Primary) { Margin = new Padding(0), Height = UI.Px(48), Extra = UI.Px(24) };
+            btnDelete = new PillButton(L.T("Delete"), UI.GDelete, PillButton.Kind.Primary) { Margin = new Padding(0), Height = UI.Px(48), Extra = UI.Px(24) };
             footRight.Controls.AddRange(new Control[] { chkRecycle, btnDelete });
             footer.Controls.Add(lblSel); footer.Controls.Add(footRight);
             chkRecycle.CheckedChanged += delegate { UpdateDeleteButton(); };
@@ -1270,7 +1270,7 @@ namespace WinCleaner
 
         void UpdateDeleteButton()
         {
-            btnDelete.Text = L.T(chkRecycle.Checked ? "Move to Recycle Bin" : "Delete permanently");
+            btnDelete.Text = L.T(chkRecycle.Checked ? "Delete" : "Delete permanently");
             btnDelete.Style = chkRecycle.Checked ? PillButton.Kind.Primary : PillButton.Kind.Danger;
             btnDelete.Fit();
             btnDelete.Invalidate();
@@ -1326,22 +1326,27 @@ namespace WinCleaner
                 recycle ? MessageBoxIcon.Question : MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
 
-            var opt = recycle ? RecycleOption.SendToRecycleBin : RecycleOption.DeletePermanently;
-            var errors = new List<string>();
-            var deleted = new List<Entry>();
-            Cursor = Cursors.WaitCursor;
-            foreach (var e in entries)
+            // One shell operation for everything: Windows shows its own progress dialog (like Explorer).
+            // It runs on a separate STA thread so this window keeps repainting meanwhile.
+            var paths = entries.Select(e => e.Path.StartsWith(@"\\?\") ? e.Path.Substring(4) : e.Path).ToList();
+            IntPtr owner = Handle;
+            Enabled = false;
+            lblStatus.Text = L.F("Deleting {0} items ({1})...", entries.Count, Fmt(total));
+            var worker = new Thread(() =>
             {
-                try
-                {
-                    if (Directory.Exists(e.Path)) FileSystem.DeleteDirectory(e.Path, UIOption.OnlyErrorDialogs, opt);
-                    else if (File.Exists(e.Path)) FileSystem.DeleteFile(e.Path, UIOption.OnlyErrorDialogs, opt);
-                    else throw new IOException(L.T("not found (or path too long to delete from here)"));
-                    deleted.Add(e);
-                }
-                catch (Exception ex) { errors.Add(e.Path + ": " + ex.Message); }
-            }
-            Cursor = Cursors.Default;
+                bool aborted = false;
+                try { aborted = Native.ShellDelete(owner, paths, recycle); } catch { }
+                BeginInvoke((Action)(() => { Enabled = true; AfterDelete(entries, aborted); }));
+            });
+            worker.SetApartmentState(ApartmentState.STA);
+            worker.IsBackground = true;
+            worker.Start();
+        }
+
+        void AfterDelete(List<Entry> entries, bool aborted)
+        {
+            var deleted = entries.Where(e => !Directory.Exists(e.Path) && !File.Exists(e.Path)).ToList();
+            int failed = entries.Count - deleted.Count;
 
             Func<Entry, bool> gone = x => deleted.Any(d => x.Path.Equals(d.Path, StringComparison.OrdinalIgnoreCase) ||
                 x.Path.StartsWith(d.Path.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
@@ -1352,10 +1357,7 @@ namespace WinCleaner
             RefreshOverview();
 
             lblStatus.Text = L.F("{0} items removed ({1}).", deleted.Count, Fmt(deleted.Sum(e => Math.Max(0, e.Size)))) +
-                (errors.Count > 0 ? L.F(" {0} failed.", errors.Count) : "");
-            if (errors.Count > 0)
-                MessageBox.Show(this, string.Join("\n", errors.Take(20)), L.T("Some items were not deleted"),
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                (aborted ? " " + L.T("Deletion cancelled.") : failed > 0 ? L.F(" {0} failed.", failed) : "");
         }
 
         static string Fmt(long b) { return UI.Fmt(b); }

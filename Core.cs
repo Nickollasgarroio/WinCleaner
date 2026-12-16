@@ -794,6 +794,31 @@ namespace WinCleaner
     static class Native
     {
         [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+
+        // Shell delete with the standard Windows progress dialog (speed, time left, Cancel).
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct SHFILEOPSTRUCT
+        {
+            public IntPtr hwnd; public uint wFunc; public string pFrom; public string pTo; public ushort fFlags;
+            [MarshalAs(UnmanagedType.Bool)] public bool fAnyOperationsAborted;
+            public IntPtr hNameMappings; public string lpszProgressTitle;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
+
+        /// <summary>Deletes all paths in one shell operation. Returns true when the user cancelled.</summary>
+        public static bool ShellDelete(IntPtr owner, IEnumerable<string> paths, bool recycle)
+        {
+            const uint FO_DELETE = 3;
+            const ushort FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
+            var op = new SHFILEOPSTRUCT
+            {
+                hwnd = owner, wFunc = FO_DELETE,
+                pFrom = string.Join("\0", paths) + "\0\0",
+                fFlags = (ushort)(FOF_NOCONFIRMATION | (recycle ? FOF_ALLOWUNDO | FOF_WANTNUKEWARNING : 0))
+            };
+            SHFileOperation(ref op);
+            return op.fAnyOperationsAborted;
+        }
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] public static extern int SetWindowTheme(IntPtr h, string app, string id);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
         [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);

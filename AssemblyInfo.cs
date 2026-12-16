@@ -1,4 +1,4 @@
-// WinCleaner - AssemblyInfo.cs: file details shown in Windows (publisher, product, version)
+﻿// WinCleaner - AssemblyInfo.cs: file details shown in Windows (publisher, product, version)
 //
 // Copyright (c) 2026 Nickollasgarroio - https://github.com/Nickollasgarroio
 // Support the project: https://buymeacoffee.com/nickollasgarroio
@@ -17,6 +17,6 @@ using System.Reflection;
 [assembly: AssemblyCompany("Nickollasgarroio")]
 [assembly: AssemblyProduct("WinCleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Nickollasgarroio - github.com/Nickollasgarroio")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]

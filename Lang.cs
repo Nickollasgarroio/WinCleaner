@@ -91,7 +91,8 @@ namespace WinCleaner
             A("Protected items", "Itens protegidos", "Elementos protegidos", "Защищённые элементы", "保護された項目", "受保护的项目");
             A("Send to Recycle Bin", "Enviar para a Lixeira", "Enviar a la Papelera", "Отправлять в корзину", "ごみ箱に送る", "移到回收站");
             A("Move to Recycle Bin", "Mover para a Lixeira", "Mover a la Papelera", "Переместить в корзину", "ごみ箱に移動", "移到回收站");
-            A("Delete permanently", "Apagar de vez", "Eliminar definitivamente", "Удалить навсегда", "完全に削除", "永久删除");
+            A("Delete", "Apagar", "Eliminar", "Удалить", "削除", "删除");
+            A("Delete permanently","Apagar de vez", "Eliminar definitivamente", "Удалить навсегда", "完全に削除", "永久删除");
             A("Stop scan", "Parar análise", "Detener análisis", "Остановить анализ", "スキャンを停止", "停止扫描");
             A("Back to results", "Voltar aos resultados", "Volver a los resultados", "Назад к результатам", "結果に戻る", "返回结果");
             A("Disk overview", "Visão geral do disco", "Resumen del disco", "Обзор диска", "ディスクの概要", "磁盘概览");
@@ -163,7 +164,9 @@ namespace WinCleaner
             A("Confirm", "Confirmar", "Confirmar", "Подтверждение", "確認", "确认");
             A("... and {0} more", "... e mais {0}", "... y {0} más", "... и ещё {0}", "...ほか {0} 件", "……以及另外 {0} 个");
             A("{0} items removed ({1}).", "{0} itens removidos ({1}).", "{0} elementos eliminados ({1}).", "Удалено элементов: {0} ({1}).", "{0} 個の項目を削除しました ({1})。", "已删除 {0} 个项目（{1}）。");
-            A(" {0} failed.", " {0} com erro.", " {0} con error.", " Ошибок: {0}.", " {0} 件失敗しました。", " {0} 个失败。");
+            A("Deleting {0} items ({1})...", "Excluindo {0} itens ({1})...", "Eliminando {0} elementos ({1})...", "Удаление элементов: {0} ({1})...", "{0} 個の項目を削除しています ({1})...", "正在删除 {0} 个项目（{1}）...");
+            A("Deletion cancelled.", "Exclusão cancelada.", "Eliminación cancelada.", "Удаление отменено.", "削除をキャンセルしました。", "已取消删除。");
+            A(" {0} failed."," {0} com erro.", " {0} con error.", " Ошибок: {0}.", " {0} 件失敗しました。", " {0} 个失败。");
             A("Some items were not deleted", "Alguns itens não foram apagados", "Algunos elementos no se eliminaron", "Некоторые элементы не удалены", "一部の項目は削除されませんでした", "部分项目未被删除");
             A("not found (or path too long to delete from here)", "não encontrado (ou caminho longo demais para apagar por aqui)", "no encontrado (o ruta demasiado larga para eliminar desde aquí)", "не найден (или путь слишком длинный для удаления отсюда)", "見つかりません (またはパスが長すぎてここから削除できません)", "未找到（或路径过长，无法在此删除）");
             A("Could not read the folder:", "Não foi possível ler a pasta:", "No se pudo leer la carpeta:", "Не удалось прочитать папку:", "フォルダーを読み取れませんでした:", "无法读取文件夹：");
