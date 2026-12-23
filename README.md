@@ -77,6 +77,8 @@ A lightweight, modern alternative to tools like WinDirStat, TreeSize, WizTree an
 
 Get `WinCleaner.exe` from the [Releases](../../releases) page and run it. No installation is needed.
 
+WinCleaner checks for new versions when it opens. Click the version button at the bottom of the window to update or switch to another version; nothing is installed until you confirm.
+
 By default the app asks for administrator permission on launch so it can use fast mode. If you decline, it still works in parallel mode. You can turn this off in **Settings → Scanning**.
 
 > **Windows SmartScreen warning?** The `.exe` is not code-signed, so Windows may show "Windows protected your PC". Click **More info → Run anyway**. The full source code is here, and you can build it yourself (see below).
@@ -93,7 +95,7 @@ Only delete what you recognize. Windows folders (Windows, Program Files, Program
 Fast mode reads the NTFS MFT, which needs admin rights. If you decline, it scans normally in parallel mode. You can turn the prompt off in **Settings → Scanning**.
 
 **Does it send any data anywhere?**
-No. It works fully offline and never connects to the internet.
+No. Scanning and deleting work fully offline. The app only contacts GitHub to check for new versions when it opens (or when you ask), and to download a version you choose to install. No information about your files is sent.
 
 ## Build from source
 
@@ -110,6 +112,7 @@ This creates `WinCleaner.exe` in the same folder.
 | `MainForm.cs` | Main window, pages, scanning and deletion |
 | `Core.cs` | Protection rules, UI controls and theme, MFT reader, Windows API calls |
 | `Lang.cs` | Settings and translations |
+| `Updater.cs` | Update check and installation from GitHub releases |
 | `build.ps1` | Build script |
 
 Settings are saved in `settings.ini` and your protected items in `protected.txt`, both next to the `.exe`.

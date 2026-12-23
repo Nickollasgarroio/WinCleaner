@@ -49,7 +49,7 @@ namespace WinCleaner
         Panel content, footer, ovPage, setPage, scanBar, browseBar;
         DropDown cbDrive = new DropDown(), ovDrive = new DropDown();
         TextBox txtSearch = new TextBox();
-        PillButton btnFolder, btnScan, btnCancel, btnDelete, btnProtected, btnOvScan, btnOverview, btnSettings, btnAdmin, btnStop, btnUp;
+        PillButton btnFolder, btnScan, btnCancel, btnDelete, btnProtected, btnOvScan, btnOverview, btnSettings, btnAdmin, btnStop, btnUp, btnVersion;
         TabButton tabFiles, tabDirs, tabMore;
         NumberBox numTop = new NumberBox();
         CheckBox chkRecycle = new CheckBox();
@@ -79,6 +79,10 @@ namespace WinCleaner
         ConcurrentDictionary<string, long> dirSizes = new ConcurrentDictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         List<Entry> rootChildren = new List<Entry>();
         Stopwatch scanWatch = new Stopwatch();
+        List<Release> releases; // null until a check succeeds
+        bool updateBusy;
+        string updateStatus = "";
+        ContextMenuStrip versionMenu;
         Protection protection;
         string protFile = Path.Combine(Application.StartupPath, "protected.txt");
 
@@ -328,8 +332,14 @@ namespace WinCleaner
             credits = new Panel { Dock = DockStyle.Bottom, Height = UI.Px(44), BackColor = UI.Bg, Padding = new Padding(UI.Px(32), UI.Px(2), UI.Px(28), UI.Px(2)) };
             credits.Paint += (s, e) => { using (var p = new Pen(UI.Border)) e.Graphics.DrawLine(p, 0, 0, credits.Width, 0); };
             var left = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = UI.Bg };
-            left.Controls.Add(new Label { Text = "WinCleaner  ·  " + L.T("Made by"), AutoSize = true, ForeColor = UI.Muted, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, UI.Px(6), 0, 0) });
-            left.Controls.Add(GitHubLink(9.5f));
+            btnVersion = new PillButton("v" + Updater.Current, "\uE895", PillButton.Kind.Secondary) { Font = new Font("Segoe UI", 9.5f), Height = UI.Px(32), Margin = new Padding(0, UI.Px(4), UI.Px(16), 0) };
+            btnVersion.Fit();
+            btnVersion.Click += delegate { ShowVersionMenu(); };
+            Shown += delegate { Task.Run((Action)Updater.CleanUp); CheckUpdates(); };
+            left.Controls.Add(btnVersion);
+            left.Controls.Add(new Label { Text = "WinCleaner  ·  " + L.T("Made by"), AutoSize = true, ForeColor = UI.Muted, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, UI.Px(10), 0, 0) });
+            var gitHub = GitHubLink(9.5f); gitHub.Margin = new Padding(0, UI.Px(10), 0, 0);
+            left.Controls.Add(gitHub);
             var coffee = new CoffeeButton(true) { Dock = DockStyle.Right };
             credits.Controls.Add(left); credits.Controls.Add(coffee);
             // On launch, a balloon invites the user to support the project.
@@ -344,6 +354,85 @@ namespace WinCleaner
                 };
                 wait.Start();
             };
+        }
+
+        // ================= Updates =================
+
+        // Newer release than the running one, or null.
+        Release NewRelease { get { return releases == null ? null : releases.FirstOrDefault(r => r.Version > Updater.Current); } }
+
+        void SetUpdateStatus(string text)
+        {
+            updateStatus = text;
+            btnVersion.Style = NewRelease != null && !updateBusy ? PillButton.Kind.Primary : PillButton.Kind.Secondary;
+            btnVersion.Text = "v" + Updater.Current + "  ·  " + text;
+            btnVersion.Invalidate();
+        }
+
+        async void CheckUpdates()
+        {
+            if (updateBusy) return;
+            updateBusy = true;
+            SetUpdateStatus(L.T("Checking..."));
+            bool ok = true;
+            try { releases = await Task.Run(() => Updater.Fetch()); }
+            catch { ok = false; } // offline or GitHub unavailable: only shown in the status
+            updateBusy = false;
+            if (IsDisposed) return;
+            var latest = NewRelease;
+            SetUpdateStatus(!ok ? L.T("Could not check for updates") : latest != null ? L.F("{0} available", latest.Name) : L.T("Up to date"));
+        }
+
+        void ShowVersionMenu()
+        {
+            if (versionMenu != null) versionMenu.Dispose();
+            versionMenu = new ContextMenuStrip();
+            versionMenu.Items.Add(new ToolStripMenuItem(L.F("Version {0} installed", "v" + Updater.Current)) { Enabled = false });
+            var latest = NewRelease;
+            if (latest != null)
+            {
+                var update = new ToolStripMenuItem(L.F("Update to {0}", latest.Name)) { Enabled = !updateBusy && !scanning };
+                MenuRenderer.SetIcon(update, "\uE896", UI.Blue);
+                update.Click += delegate { InstallRelease(latest); };
+                versionMenu.Items.Add(update);
+            }
+            var check = new ToolStripMenuItem(L.T("Check for updates")) { Enabled = !updateBusy };
+            MenuRenderer.SetIcon(check, "\uE72C", UI.Muted);
+            check.Click += delegate { CheckUpdates(); };
+            versionMenu.Items.Add(check);
+
+            var others = releases == null ? new List<Release>() : releases.Where(r => r.Version != Updater.Current && r != latest).ToList();
+            var other = new ToolStripMenuItem(L.T("Other versions")) { Enabled = !updateBusy && !scanning && releases != null };
+            MenuRenderer.SetIcon(other, "\uE7A7", UI.Muted);
+            foreach (var r in others)
+            {
+                var release = r;
+                other.DropDownItems.Add(new ToolStripMenuItem(r.Name, null, delegate { InstallRelease(release); }));
+            }
+            if (others.Count == 0) other.DropDownItems.Add(new ToolStripMenuItem(L.T("No other versions available")) { Enabled = false });
+            versionMenu.Items.Add(other);
+            versionMenu.Items.Add(new ToolStripMenuItem(updateStatus) { Enabled = false });
+            MenuRenderer.Style(versionMenu);
+            MenuRenderer.Style(other.DropDown);
+            versionMenu.Show(btnVersion, new Point(0, -UI.Px(4)), ToolStripDropDownDirection.AboveRight);
+        }
+
+        async void InstallRelease(Release r)
+        {
+            if (updateBusy || scanning) return;
+            if (MessageBox.Show(this, L.F("Install version {0}? WinCleaner will restart and the current scan results will be lost.", r.Name), "WinCleaner",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            updateBusy = true;
+            Enabled = false; // no scan or deletion may start while the app is being replaced
+            SetUpdateStatus(L.F("Installing {0}...", r.Name));
+            string error = null;
+            try { await Task.Run(() => Updater.Install(r, IsAdmin ? "" : "--no-admin")); }
+            catch (Exception ex) { error = ex.Message; }
+            updateBusy = false;
+            Enabled = true;
+            if (error == null) { Close(); return; }
+            SetUpdateStatus(L.T("Update failed"));
+            MessageBox.Show(this, L.F("Could not install the update: {0}", error), "WinCleaner", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         static LinkLabel GitHubLink(float size)
